@@ -1,0 +1,106 @@
+{
+  "schema_version": "1",
+  "started_at_utc": "2026-12-02T07:31:48.914390+00:00",
+  "instrument": "Yahoo PL=F futures",
+  "native_currency": "USD",
+  "unit_reference": "USD/troy ounce per archived CME product 446 evidence",
+  "original_workbook": {
+    "status": "unavailable",
+    "archived_sha256": "85e95ef9f4ed48ad8fc55a890bfc4e08c7b386d2e2adc37bb5646fd2e07d63e1"
+  },
+  "datasets": {
+    "daily": {
+      "request": {
+        "url": "https://query1.finance.yahoo.com/v8/finance/chart/PL%3DF?period1=878083200&period2=1796196708&interval=1d",
+        "interval": "1d",
+        "start": "1997-10-29T00:00:00+00:00",
+        "end_exclusive": "2026-12-02T07:31:48.914390+00:00"
+      },
+      "status": "capture_failed",
+      "artifact_hashes": {},
+      "failure_kind": "proxy_or_transport_error"
+    },
+    "hourly": {
+      "request": {
+        "url": "https://query1.finance.yahoo.com/v8/finance/chart/PL%3DF?period1=1733211108&period2=1796196708&interval=60m",
+        "interval": "60m",
+        "start": "2024-12-03T07:31:48.914390+00:00",
+        "end_exclusive": "2026-12-02T07:31:48.914390+00:00"
+      },
+      "status": "capture_failed",
+      "artifact_hashes": {},
+      "failure_kind": "proxy_or_transport_error"
+    }
+  },
+  "production_ready": false,
+  "rebuilt_data_eligible_for_fresh_final_test": false,
+  "source_documentation": {
+    "cme_contract": {
+      "url": "https://www.cmegroup.com/markets/metals/precious/platinum.contractSpecs.html",
+      "observed_at_utc": "2026-12-02T07:31:48.963928+00:00",
+      "authoritative_content_verified": false,
+      "status": "proxy_or_transport_failure",
+      "http_status": null
+    },
+    "cme_specs": {
+      "url": "https://www.cmegroup.com/CmeWS/mvc/ContractSpecs/List/productId/446",
+      "observed_at_utc": "2026-12-02T07:31:48.980808+00:00",
+      "authoritative_content_verified": false,
+      "status": "proxy_or_transport_failure",
+      "http_status": null
+    },
+    "cme_holidays": {
+      "url": "https://www.cmegroup.com/tools-information/holiday-calendar.html",
+      "observed_at_utc": "2026-12-02T07:31:48.993785+00:00",
+      "authoritative_content_verified": false,
+      "status": "proxy_or_transport_failure",
+      "http_status": null
+    },
+    "cme_settlement": {
+      "url": "https://www.cmegroup.com/confluence/display/EPICSANDBOX/Platinum",
+      "observed_at_utc": "2026-12-02T07:31:49.022194+00:00",
+      "authoritative_content_verified": false,
+      "status": "proxy_or_transport_failure",
+      "http_status": null
+    },
+    "yahoo_quote": {
+      "url": "https://finance.yahoo.com/quote/PL%3DF/",
+      "observed_at_utc": "2026-12-02T07:31:49.036005+00:00",
+      "authoritative_content_verified": false,
+      "status": "proxy_or_transport_failure",
+      "http_status": null
+    },
+    "yahoo_chart": {
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/PL%3DF?range=5d&interval=1d",
+      "observed_at_utc": "2026-12-02T07:31:49.050718+00:00",
+      "authoritative_content_verified": false,
+      "status": "proxy_or_transport_failure",
+      "http_status": null
+    }
+  },
+  "completed_at_utc": "2026-12-02T07:31:49.067320+00:00",
+  "prospective_policy": {
+    "status": "awaiting_new_unseen_completed_observations",
+    "new_holdout_after_exclusive": "2026-12-02T07:31:49.067320+00:00",
+    "existing_workbook_eligible_for_new_final_test": false,
+    "minimum_holdout_observations_per_horizon": 200,
+    "completion_requirement": "bar availability and completion after cutoff; targets must also be after cutoff",
+    "promotion_allowed": false,
+    "release_requirements": [
+      "authoritative session and holiday calendar",
+      "verified Yahoo or replacement provider publication/roll semantics",
+      "separate temporal development and sealed final data",
+      "preregistered model, feature and quantitative gates",
+      "human production approval"
+    ]
+  },
+  "status": "blocked_no_data",
+  "remaining_blockers": [
+    "one or both source captures failed or produced no accepted rows; no complete rebuilt dataset exists",
+    "Yahoo close/settlement and historical continuous-contract roll policy unverified",
+    "complete historical exchange holiday calendar and provider bar-completion semantics unverified",
+    "no new model evaluation or production approval",
+    "original workbook bytes unavailable; exact restoration/comparison not verified"
+  ],
+  "hourly_scope_limitation": "fresh rolling 729-day request; does not restore older hourly bars absent from the original archive"
+}

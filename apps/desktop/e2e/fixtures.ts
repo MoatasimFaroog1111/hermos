@@ -733,3 +733,15 @@ export async function waitForBootFailure(page: Page, timeoutMs = 60_000): Promis
     { timeout: timeoutMs },
   )
 }
+
+/**
+ * The mock's sentinel may run immediately or present a one-time Run prompt.
+ * In either case require the scripted reply before asserting the sidebar dot.
+ */
+export async function waitForHeldBackgroundTurn(page: Page, finalText: string): Promise<void> {
+  const run = page.getByRole('button', { name: /^Run(?:\s|$)/ }).first()
+  const reply = page.getByText(finalText, { exact: true }).first()
+  await run.or(reply).first().waitFor({ state: 'visible', timeout: 90_000 })
+  if (!(await reply.isVisible())) await run.click()
+  await reply.waitFor({ state: 'visible', timeout: 90_000 })
+}

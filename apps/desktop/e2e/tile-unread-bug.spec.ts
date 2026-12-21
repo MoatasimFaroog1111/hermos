@@ -21,6 +21,7 @@ import {
   type MockBackendFixture,
   setupMockBackend,
   waitForAppReady,
+  waitForHeldBackgroundTurn,
 } from './fixtures'
 import {
   type BackgroundReleaseHandle,
@@ -37,13 +38,6 @@ const BG_DOT_LABEL = 'Background task running'
 /** Locate a session's sidebar row by its preview text. */
 function sessionRow(page: import('@playwright/test').Page, text: string) {
   return page.locator('[data-slot="sidebar"] button').filter({ hasText: text }).first()
-}
-
-/** Explicitly approve the held sentinel command used by this E2E scenario. */
-async function approveHeldBackgroundCommand(page: import('@playwright/test').Page): Promise<void> {
-  const runButton = page.getByRole('button', { name: /^Run(?:\s|$)/ }).first()
-  await runButton.waitFor({ state: 'visible', timeout: 30_000 })
-  await runButton.click()
 }
 
 /** Common setup: start a turn with a held bg process + subagent, wait for
@@ -64,19 +58,7 @@ async function startTurnAndSwitchAway(page: import('@playwright/test').Page) {
     { timeout: 15_000 },
   )
 
-  // The sentinel loop is intentionally classified as a command that needs
-  // approval. CI has no human operator, so exercise the real approval UI
-  // explicitly before waiting for the model's final turn.
-  await approveHeldBackgroundCommand(page)
-
-  // Wait for the turn to complete (final answer visible). While the LLM turn
-  // is active, the sidebar intentionally gives working/stalled higher display
-  // priority than the background-process dot.
-  await page.waitForFunction(
-    (text) => (document.body.textContent ?? '').includes(text),
-    SIDEBAR_CROSS_TEXTS.finalText,
-    { timeout: 90_000 },
-  )
+  await waitForHeldBackgroundTurn(page, SIDEBAR_CROSS_TEXTS.finalText)
 
   // The sentinel still holds the background process open. Once the LLM turn
   // is idle, background becomes the authoritative dot state; poll that stable

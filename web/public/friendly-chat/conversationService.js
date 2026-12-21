@@ -66,7 +66,7 @@ export class ConversationService {
     }
   }
 
-  async send(text) {
+  async send(text, file = null) {
     const prompt = String(text || "").trim();
     if (!prompt || this.#state.busy) return false;
     if (!this.#state.sessionId) {
@@ -74,14 +74,26 @@ export class ConversationService {
       return false;
     }
 
-    this.#state.messages.push(message("user", prompt));
+    const sessionId = this.#state.sessionId;
+    let ref = "";
+    if (file) {
+      this.#patch({ busy: true, activity: "جارٍ إرفاق الملف…", error: "" });
+      try {
+        ref = await this.#gateway.attachFile(sessionId, file);
+        if (this.#state.sessionId !== sessionId) throw new Error("تغيّرت الجلسة قبل الإرسال");
+      } catch (error) {
+        this.#fail(error);
+        return false;
+      }
+    }
+    this.#state.messages.push(message("user", file ? `📎 ${file.name}\n${prompt}` : prompt));
     this.#patch({ busy: true, activity: "يفكر Hermes…", error: "" });
 
     try {
       // Completion is delivered through message.complete; the request response is
       // only an acknowledgement and may arrive later than the stream.
       void this.#gateway
-        .sendPrompt(this.#state.sessionId, prompt)
+        .sendPrompt(sessionId, ref ? `${ref}\n${prompt}` : prompt)
         .catch((error) => this.#fail(error));
       return true;
     } catch (error) {

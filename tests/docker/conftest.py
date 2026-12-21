@@ -15,6 +15,7 @@ import os
 import shutil
 import subprocess
 import time
+import uuid
 from collections.abc import Iterator
 
 import pytest
@@ -74,7 +75,8 @@ def built_image() -> str:
 def container_name(request) -> Iterator[str]:
     """Generate a unique container name and ensure cleanup on test exit."""
     safe = request.node.name.replace("[", "_").replace("]", "_")
-    name = f"hermes-test-{safe}"
+    # Parallel invocations and retries may overlap a previous worker's cleanup.
+    name = f"hermes-test-{safe}-{uuid.uuid4().hex[:12]}"
     yield name
     subprocess.run(
         ["docker", "rm", "-f", name],

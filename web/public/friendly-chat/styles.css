@@ -324,3 +324,30 @@
   #hermes-friendly-chat [data-role=skills] { font-size: 0; gap: 0; }
   #hermes-friendly-chat .hf-topbar strong { font-size: 15px; }
 }
+
+/* Host dashboard themes may force a light gradient on the chat chrome. */
+#hermes-friendly-chat .hf-shell,
+#hermes-friendly-chat .hf-shell > .hf-topbar {
+  background: #0a0b20 !important;
+  color: #f5f2ff !important;
+}
+#hermes-friendly-chat .hf-shell > .hf-topbar { border-bottom: 1px solid #373064 !important; }
+#hermes-friendly-chat .hf-topbar .hf-connection { color: #c8cce5 !important; }
+#hermes-friendly-chat .hf-actions button.hf-send {
+  background: #153550 !important;
+  color: #85fbff !important;
+  box-shadow: none !important;
+}
+#hermes-friendly-chat .hf-actions button.hf-send:enabled {
+  background: #5bf8ff !important;
+  color: #080b23 !important;
+  box-shadow: 0 0 14px #5bf8ff44 !important;
+}
+#hermes-friendly-chat .hf-messages .hf-user {
+  color: #f5f2ff !important;
+  background: #212344 !important;
+}
+#hermes-friendly-chat .hf-messages .hf-assistant {
+  color: #f5f2ff !important;
+  background: transparent !important;
+}

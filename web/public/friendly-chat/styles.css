@@ -7,18 +7,18 @@
 }
 .friendly-chat-active { box-shadow: none !important; }
 #hermes-friendly-chat {
-  --ink: #1b1c20;
-  --muted: #60636c;
-  --surface: #fff;
-  --soft: #f0f4fa;
-  --line: #dce0e6;
-  --accent: #1258bd;
-  --accent-soft: #e5efff;
-  --warning: #ad2634;
+  --ink: #f5f2ff;
+  --muted: #b8bdd5;
+  --surface: #0a0b20;
+  --soft: #212344;
+  --line: #444571;
+  --accent: #5bf8ff;
+  --accent-soft: #153550;
+  --warning: #ff9faf;
   position: absolute;
   inset: 0;
   z-index: 40;
-  color-scheme: light;
+  color-scheme: dark;
   color: var(--ink);
   font: 400 16px/1.55 "Segoe UI", "Noto Sans Arabic", Tahoma, Arial, sans-serif;
   letter-spacing: normal;
@@ -47,7 +47,7 @@
   min-height: 40px;
   padding: 0;
   border: 0;
-  border-radius: 24px;
+  border-radius: 8px;
   background: transparent;
   color: var(--ink);
   font: 500 14px/1.5 "Segoe UI", "Noto Sans Arabic", Tahoma, Arial, sans-serif;
@@ -74,11 +74,11 @@
   align-items: center;
   gap: 6px;
 }
-#hermes-friendly-chat .hf-topbar { padding: 12px 20px; flex: none; }
-#hermes-friendly-chat .hf-topbar strong { font-size: 21px; font-weight: 550; letter-spacing: -.6px; }
+#hermes-friendly-chat .hf-topbar { padding: 9px 20px; flex: none; background: #0a0b20; border-bottom: 1px solid #373064; }
+#hermes-friendly-chat .hf-topbar strong { font: italic 900 20px/1.3 Consolas, monospace; letter-spacing: 2px; text-transform: uppercase; text-shadow: -2px 1px #d733b1, 2px -1px #1872ad; }
 #hermes-friendly-chat .hf-connection { font-size: 12px; color: var(--muted); margin-inline: 8px; }
 #hermes-friendly-chat [data-role=status-dot] { width: 7px; height: 7px; border-radius: 50%; background: #be7900; }
-#hermes-friendly-chat [data-state=open] { background: #198557; }
+#hermes-friendly-chat [data-state=open] { background: #39ffc4; box-shadow: 0 0 10px #3fffd2; }
 #hermes-friendly-chat [data-state=error],
 #hermes-friendly-chat [data-state=closed] { background: var(--warning); }
 #hermes-friendly-chat [data-role=conversation-title],
@@ -93,7 +93,7 @@
   text-align: center;
   font-size: 13px;
 }
-#hermes-friendly-chat .hf-new-chat { padding-inline: 15px; background: var(--soft); }
+#hermes-friendly-chat .hf-new-chat { padding-inline: 15px; background: #20173d; border: 1px solid #814ab2; color: #f2d5ff; }
 #hermes-friendly-chat .hf-stage {
   display: flex;
   flex: 1;
@@ -115,7 +115,7 @@
   gap: 14px;
   margin-block: auto clamp(22px, 6cqh, 44px);
   font: inherit;
-  font-size: clamp(30px, 5.1cqw, 44px);
+  font-size: clamp(27px, 4.6cqw, 42px); text-shadow: 0 2px 4px #060617, 0 0 20px #cb66ff70;
   font-weight: 500;
   line-height: 1.5;
   color: var(--ink);
@@ -126,19 +126,18 @@
   display: block;
   width: 1.04em;
   aspect-ratio: 1;
-  background: conic-gradient(from 15deg, #347bf5, #7352d4, #4286fa, #16aaba, #347bf5);
+  background: linear-gradient(135deg,#61ffff 30%, #ed9aff 60%, #ff4fbe);
   clip-path: polygon(50% 0, 55% 20%, 63% 36%, 80% 45%, 100% 50%, 80% 55%, 64% 64%, 55% 80%, 50% 100%, 45% 80%, 36% 64%, 20% 55%, 0 50%, 20% 45%, 36% 36%, 45% 20%);
 }
 #hermes-friendly-chat .hf-composer {
-  background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 30px;
-  padding: 15px 12px 10px;
-  box-shadow: 0 2px 7px #20212413, 0 6px 22px #30435d08;
+  border-radius: 14px;
+  padding: 12px 12px 9px; background: linear-gradient(#0e1029, #10112c) padding-box, linear-gradient(105deg, #33e5f4,#8777f2 48%,#ff5bc7) border-box; border-color: transparent;
+  box-shadow: 0 0 24px #4725a630, inset 0 0 16px #25206142;
 }
 #hermes-friendly-chat .hf-composer:focus-within {
-  border-color: #9ab9ed;
-  box-shadow: 0 3px 14px #375a961b;
+  border-color: var(--accent);
+  box-shadow: 0 0 20px #23eaff30;
 }
 #hermes-friendly-chat textarea {
   display: block;
@@ -164,7 +163,7 @@
 #hermes-friendly-chat .hf-stop { background: var(--accent-soft); color: var(--accent); }
 #hermes-friendly-chat .hf-stop svg { fill: currentColor; }
 #hermes-friendly-chat .hf-send:not(:disabled),
-#hermes-friendly-chat .hf-send:not(:disabled):hover { background: var(--accent); color: #fff; }
+#hermes-friendly-chat .hf-send:not(:disabled):hover { background: var(--accent); color: #0a0b20; }
 #hermes-friendly-chat .hf-suggestions {
   display: flex;
   flex-wrap: wrap;
@@ -173,11 +172,11 @@
   padding-block: 21px 32px;
   margin-bottom: auto;
 }
-#hermes-friendly-chat .hf-suggestion { border: 1px solid var(--line); padding-inline: 16px; }
+#hermes-friendly-chat .hf-suggestion { border: 1px solid #58487e; background: #101029ee; padding-inline: 16px; }
 #hermes-friendly-chat .hf-suggestion svg { color: var(--accent); width: 18px; }
-#hermes-friendly-chat .hf-suggestion:nth-child(2) svg { color: #18825c; }
-#hermes-friendly-chat .hf-suggestion:nth-child(3) svg { color: #9145c1; }
-#hermes-friendly-chat .hf-suggestion:nth-child(4) svg { color: #b96012; }
+#hermes-friendly-chat .hf-suggestion:nth-child(2) svg { color: #5bf7bb; }
+#hermes-friendly-chat .hf-suggestion:nth-child(3) svg { color: #d096ff; }
+#hermes-friendly-chat .hf-suggestion:nth-child(4) svg { color: #ff98c6; }
 #hermes-friendly-chat .hf-error { justify-content: center; color: var(--warning); font-size: 14px; padding: 6px; max-height: 24cqh; overflow: auto; overflow-wrap: anywhere; }
 #hermes-friendly-chat .hf-error button { color: var(--accent); padding-inline: 10px; }
 #hermes-friendly-chat .hf-messages {
@@ -195,7 +194,7 @@
   width: fit-content;
   max-width: 85%;
   padding: 10px 18px;
-  border-radius: 23px 5px 23px 23px;
+  border-radius: 12px 3px 12px 12px; border-inline-start: 2px solid #f17aff;
   background: var(--soft);
 }
 #hermes-friendly-chat .hf-assistant { position: relative; padding-inline-start: 36px; }
@@ -214,7 +213,7 @@
   #hermes-friendly-chat .hf-suggestions { gap: 7px; padding-block: 15px 20px; }
   #hermes-friendly-chat .hf-suggestion { padding-inline: 11px; font-size: 13px; }
   #hermes-friendly-chat .hf-stage { padding-bottom: 12px; }
-  #hermes-friendly-chat .hf-composer { border-radius: 24px; }
+  #hermes-friendly-chat .hf-composer { border-radius: 8px; }
 }
 @container hermes-chat (max-height: 400px) {
   #hermes-friendly-chat .hf-topbar { padding-block: 4px; }
@@ -231,4 +230,97 @@
     max-width: 320px;
   }
   #hermes-friendly-chat .hf-suggestion { padding-inline: 5px; }
+}
+
+/* The decorative horizon fades away when the conversation starts. */
+#hermes-friendly-chat .hf-stage {
+  position: relative;
+  isolation: isolate;
+  background: radial-gradient(ellipse at 50% 0%, #1c153b, #090a1d 76%);
+}
+#hermes-friendly-chat[data-has-messages=false] .hf-stage::before,
+#hermes-friendly-chat[data-has-messages=false] .hf-stage::after {
+  position: absolute;
+  z-index: -1;
+  content: "";
+  pointer-events: none;
+}
+#hermes-friendly-chat[data-has-messages=false] .hf-stage::before {
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 38%,#090920 5%, #090920ce 22%, transparent 56%),
+    url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%201000%20460%22%20preserveAspectRatio=%22none%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22s%22%20x2=%220%22%20y2=%221%22%3E%3Cstop%20stop-color=%22%23ffcc76%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%23ff249a%22/%3E%3C/linearGradient%3E%3CclipPath%20id=%22c%22%3E%3Ccircle%20cx=%22834%22%20cy=%22176%22%20r=%2291%22/%3E%3C/clipPath%3E%3C/defs%3E%3Ccircle%20cx=%22461%22%20cy=%22149%22%20r=%221%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%22465%22%20cy=%2210%22%20r=%221.5%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%22786%22%20cy=%22131%22%20r=%221.5%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%22872%22%20cy=%22171%22%20r=%221%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%22931%22%20cy=%22172%22%20r=%221.5%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%22903%22%20cy=%22177%22%20r=%221%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%22102%22%20cy=%22177%22%20r=%221%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%22949%22%20cy=%2221%22%20r=%221%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%22281%22%20cy=%22127%22%20r=%221.5%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%22881%22%20cy=%22170%22%20r=%221%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%22621%22%20cy=%22169%22%20r=%221%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%22274%22%20cy=%22104%22%20r=%221%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%22387%22%20cy=%22138%22%20r=%221.5%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%22699%22%20cy=%22118%22%20r=%221.5%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%22203%22%20cy=%2233%22%20r=%221%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%22898%22%20cy=%2236%22%20r=%221%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%22504%22%20cy=%22152%22%20r=%221%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%22853%22%20cy=%22118%22%20r=%221%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%22314%22%20cy=%22157%22%20r=%221.5%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%2261%22%20cy=%2217%22%20r=%221%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%22276%22%20cy=%2282%22%20r=%221%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%2259%22%20cy=%2223%22%20r=%221%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%22122%22%20cy=%2278%22%20r=%221%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%22534%22%20cy=%22173%22%20r=%221%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%22666%22%20cy=%22119%22%20r=%221%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%22298%22%20cy=%22144%22%20r=%221.5%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%22216%22%20cy=%2262%22%20r=%221%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%22644%22%20cy=%22178%22%20r=%221.5%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%224%22%20cy=%226%22%20r=%221%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%22955%22%20cy=%2282%22%20r=%221%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%22303%22%20cy=%224%22%20r=%221.5%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%22160%22%20cy=%22141%22%20r=%221.5%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%22450%22%20cy=%222%22%20r=%221%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%22570%22%20cy=%22188%22%20r=%221%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%22191%22%20cy=%2290%22%20r=%221%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%22834%22%20cy=%22109%22%20r=%221%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%22724%22%20cy=%22125%22%20r=%221.5%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%22125%22%20cy=%22101%22%20r=%221%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%22374%22%20cy=%22131%22%20r=%221.5%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%22472%22%20cy=%2289%22%20r=%221%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%22289%22%20cy=%2298%22%20r=%221%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%22340%22%20cy=%224%22%20r=%221.5%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%22545%22%20cy=%22124%22%20r=%221%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%22631%22%20cy=%2294%22%20r=%221%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%22617%22%20cy=%2219%22%20r=%221%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%22576%22%20cy=%2233%22%20r=%221.5%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%2229%22%20cy=%22102%22%20r=%221.5%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%22802%22%20cy=%22156%22%20r=%221.5%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%22294%22%20cy=%2249%22%20r=%221%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%22459%22%20cy=%2248%22%20r=%221%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%22543%22%20cy=%22190%22%20r=%221%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%2239%22%20cy=%22109%22%20r=%221%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%22809%22%20cy=%2284%22%20r=%221.5%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%22494%22%20cy=%22189%22%20r=%221%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%22875%22%20cy=%221%22%20r=%221%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%22795%22%20cy=%2290%22%20r=%221%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%22370%22%20cy=%2239%22%20r=%221%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%22258%22%20cy=%2254%22%20r=%221%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%22499%22%20cy=%22109%22%20r=%221%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%22563%22%20cy=%2247%22%20r=%221%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%22151%22%20cy=%22103%22%20r=%221%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%22352%22%20cy=%2263%22%20r=%221%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%22637%22%20cy=%223%22%20r=%221.5%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%22368%22%20cy=%22172%22%20r=%221.5%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%22690%22%20cy=%22122%22%20r=%221%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%22481%22%20cy=%2255%22%20r=%221%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%22140%22%20cy=%22175%22%20r=%221.5%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%22556%22%20cy=%2287%22%20r=%221%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%22745%22%20cy=%2210%22%20r=%221.5%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Ccircle%20cx=%22871%22%20cy=%2253%22%20r=%221%22%20fill=%22%23e4ddff%22%20opacity=%22.6%22/%3E%3Cpath%20fill=%22url%28%23s%29%22%20clip-path=%22url%28%23c%29%22%20d=%22M740%2085h190v70H740zM740%20159h190v17H740zM740%20182h190v15H740zM740%20204h190v12H740zM740%20224h190v9H740zM740%20243h190v7H740z%22/%3E%3Cpath%20fill=%22%23332458%22%20d=%22M0%20300V226h20V300z%22/%3E%3Cpath%20fill=%22%23332458%22%20d=%22M20%20300V245h13V300z%22/%3E%3Cpath%20fill=%22%23332458%22%20d=%22M33%20300V216h14V300z%22/%3E%3Cpath%20fill=%22%23332458%22%20d=%22M47%20300V235h38V300z%22/%3E%3Cpath%20stroke=%22%23b877cc%22%20stroke-width=%222%22%20stroke-dasharray=%224%206%22%20d=%22M52%20242v53%22/%3E%3Cpath%20fill=%22%23332458%22%20d=%22M85%20300V224h36V300z%22/%3E%3Cpath%20stroke=%22%23b877cc%22%20stroke-width=%222%22%20stroke-dasharray=%224%206%22%20d=%22M90%20231v64%22/%3E%3Cpath%20fill=%22%23332458%22%20d=%22M121%20300V193h17V300z%22/%3E%3Cpath%20stroke=%22%23332458%22%20stroke-width=%222%22%20d=%22M127%20193v-29%22/%3E%3Cpath%20fill=%22%23332458%22%20d=%22M138%20300V263h28V300z%22/%3E%3Cpath%20stroke=%22%23b877cc%22%20stroke-width=%222%22%20stroke-dasharray=%224%206%22%20d=%22M143%20270v25%22/%3E%3Cpath%20fill=%22%23332458%22%20d=%22M166%20300V205h18V300z%22/%3E%3Cpath%20fill=%22%23332458%22%20d=%22M184%20300V219h28V300z%22/%3E%3Cpath%20stroke=%22%23b877cc%22%20stroke-width=%222%22%20stroke-dasharray=%224%206%22%20d=%22M189%20226v69%22/%3E%3Cpath%20fill=%22%23332458%22%20d=%22M212%20300V222h40V300z%22/%3E%3Cpath%20stroke=%22%23b877cc%22%20stroke-width=%222%22%20stroke-dasharray=%224%206%22%20d=%22M217%20229v66%22/%3E%3Cpath%20fill=%22%23332458%22%20d=%22M252%20300V242h36V300z%22/%3E%3Cpath%20stroke=%22%23b877cc%22%20stroke-width=%222%22%20stroke-dasharray=%224%206%22%20d=%22M257%20249v46%22/%3E%3Cpath%20fill=%22%23332458%22%20d=%22M288%20300V186h22V300z%22/%3E%3Cpath%20stroke=%22%23332458%22%20stroke-width=%222%22%20d=%22M294%20186v-29%22/%3E%3Cpath%20fill=%22%23332458%22%20d=%22M310%20300V246h28V300z%22/%3E%3Cpath%20stroke=%22%23b877cc%22%20stroke-width=%222%22%20stroke-dasharray=%224%206%22%20d=%22M315%20253v42%22/%3E%3Cpath%20fill=%22%23332458%22%20d=%22M338%20300V258h13V300z%22/%3E%3Cpath%20fill=%22%23332458%22%20d=%22M351%20300V218h35V300z%22/%3E%3Cpath%20stroke=%22%23b877cc%22%20stroke-width=%222%22%20stroke-dasharray=%224%206%22%20d=%22M356%20225v70%22/%3E%3Cpath%20fill=%22%23332458%22%20d=%22M386%20300V231h18V300z%22/%3E%3Cpath%20fill=%22%23332458%22%20d=%22M404%20300V189h17V300z%22/%3E%3Cpath%20stroke=%22%23332458%22%20stroke-width=%222%22%20d=%22M410%20189v-29%22/%3E%3Cpath%20fill=%22%23332458%22%20d=%22M421%20300V240h17V300z%22/%3E%3Cpath%20fill=%22%23332458%22%20d=%22M438%20300V242h34V300z%22/%3E%3Cpath%20stroke=%22%23b877cc%22%20stroke-width=%222%22%20stroke-dasharray=%224%206%22%20d=%22M443%20249v46%22/%3E%3Cpath%20fill=%22%23332458%22%20d=%22M472%20300V217h39V300z%22/%3E%3Cpath%20stroke=%22%23b877cc%22%20stroke-width=%222%22%20stroke-dasharray=%224%206%22%20d=%22M477%20224v71%22/%3E%3Cpath%20fill=%22%23332458%22%20d=%22M511%20300V198h15V300z%22/%3E%3Cpath%20stroke=%22%23332458%22%20stroke-width=%222%22%20d=%22M517%20198v-29%22/%3E%3Cpath%20fill=%22%23332458%22%20d=%22M526%20300V228h37V300z%22/%3E%3Cpath%20stroke=%22%23b877cc%22%20stroke-width=%222%22%20stroke-dasharray=%224%206%22%20d=%22M531%20235v60%22/%3E%3Cpath%20fill=%22%23332458%22%20d=%22M563%20300V176h27V300z%22/%3E%3Cpath%20stroke=%22%23b877cc%22%20stroke-width=%222%22%20stroke-dasharray=%224%206%22%20d=%22M568%20183v112%22/%3E%3Cpath%20stroke=%22%23332458%22%20stroke-width=%222%22%20d=%22M569%20176v-29%22/%3E%3Cpath%20fill=%22%23332458%22%20d=%22M590%20300V181h25V300z%22/%3E%3Cpath%20stroke=%22%23332458%22%20stroke-width=%222%22%20d=%22M596%20181v-29%22/%3E%3Cpath%20fill=%22%23332458%22%20d=%22M615%20300V245h18V300z%22/%3E%3Cpath%20fill=%22%23332458%22%20d=%22M633%20300V256h35V300z%22/%3E%3Cpath%20stroke=%22%23b877cc%22%20stroke-width=%222%22%20stroke-dasharray=%224%206%22%20d=%22M638%20263v32%22/%3E%3Cpath%20fill=%22%23332458%22%20d=%22M668%20300V249h24V300z%22/%3E%3Cpath%20fill=%22%23332458%22%20d=%22M692%20300V248h23V300z%22/%3E%3Cpath%20fill=%22%23332458%22%20d=%22M715%20300V237h26V300z%22/%3E%3Cpath%20stroke=%22%23b877cc%22%20stroke-width=%222%22%20stroke-dasharray=%224%206%22%20d=%22M720%20244v51%22/%3E%3Cpath%20fill=%22%23332458%22%20d=%22M741%20300V175h38V300z%22/%3E%3Cpath%20stroke=%22%23b877cc%22%20stroke-width=%222%22%20stroke-dasharray=%224%206%22%20d=%22M746%20182v113%22/%3E%3Cpath%20stroke=%22%23332458%22%20stroke-width=%222%22%20d=%22M747%20175v-29%22/%3E%3Cpath%20fill=%22%23332458%22%20d=%22M779%20300V240h20V300z%22/%3E%3Cpath%20fill=%22%23332458%22%20d=%22M799%20300V184h12V300z%22/%3E%3Cpath%20stroke=%22%23332458%22%20stroke-width=%222%22%20d=%22M805%20184v-29%22/%3E%3Cpath%20fill=%22%23332458%22%20d=%22M811%20300V209h28V300z%22/%3E%3Cpath%20stroke=%22%23b877cc%22%20stroke-width=%222%22%20stroke-dasharray=%224%206%22%20d=%22M816%20216v79%22/%3E%3Cpath%20fill=%22%23332458%22%20d=%22M839%20300V175h12V300z%22/%3E%3Cpath%20stroke=%22%23332458%22%20stroke-width=%222%22%20d=%22M845%20175v-29%22/%3E%3Cpath%20fill=%22%23332458%22%20d=%22M851%20300V214h31V300z%22/%3E%3Cpath%20stroke=%22%23b877cc%22%20stroke-width=%222%22%20stroke-dasharray=%224%206%22%20d=%22M856%20221v74%22/%3E%3Cpath%20fill=%22%23332458%22%20d=%22M882%20300V251h39V300z%22/%3E%3Cpath%20stroke=%22%23b877cc%22%20stroke-width=%222%22%20stroke-dasharray=%224%206%22%20d=%22M887%20258v37%22/%3E%3Cpath%20fill=%22%23332458%22%20d=%22M921%20300V246h15V300z%22/%3E%3Cpath%20fill=%22%23332458%22%20d=%22M936%20300V197h14V300z%22/%3E%3Cpath%20stroke=%22%23332458%22%20stroke-width=%222%22%20d=%22M942%20197v-29%22/%3E%3Cpath%20fill=%22%23332458%22%20d=%22M950%20300V221h13V300z%22/%3E%3Cpath%20fill=%22%23332458%22%20d=%22M963%20300V238h13V300z%22/%3E%3Cpath%20fill=%22%23332458%22%20d=%22M976%20300V248h17V300z%22/%3E%3Cpath%20fill=%22%23332458%22%20d=%22M993%20300V207h14V300z%22/%3E%3Cpath%20fill=%22%2311132e%22%20d=%22M0%20300V253h34V300z%22/%3E%3Cpath%20stroke=%22%23b877cc%22%20stroke-width=%222%22%20stroke-dasharray=%224%206%22%20d=%22M5%20260v35%22/%3E%3Cpath%20fill=%22%2311132e%22%20d=%22M34%20300V272h21V300z%22/%3E%3Cpath%20fill=%22%2311132e%22%20d=%22M55%20300V220h16V300z%22/%3E%3Cpath%20fill=%22%2311132e%22%20d=%22M71%20300V228h36V300z%22/%3E%3Cpath%20stroke=%22%23b877cc%22%20stroke-width=%222%22%20stroke-dasharray=%224%206%22%20d=%22M76%20235v60%22/%3E%3Cpath%20fill=%22%2311132e%22%20d=%22M107%20300V265h20V300z%22/%3E%3Cpath%20fill=%22%2311132e%22%20d=%22M127%20300V226h12V300z%22/%3E%3Cpath%20fill=%22%2311132e%22%20d=%22M139%20300V222h36V300z%22/%3E%3Cpath%20stroke=%22%23b877cc%22%20stroke-width=%222%22%20stroke-dasharray=%224%206%22%20d=%22M144%20229v66%22/%3E%3Cpath%20fill=%22%2311132e%22%20d=%22M175%20300V237h12V300z%22/%3E%3Cpath%20fill=%22%2311132e%22%20d=%22M187%20300V223h18V300z%22/%3E%3Cpath%20fill=%22%2311132e%22%20d=%22M205%20300V210h19V300z%22/%3E%3Cpath%20fill=%22%2311132e%22%20d=%22M224%20300V214h39V300z%22/%3E%3Cpath%20stroke=%22%23b877cc%22%20stroke-width=%222%22%20stroke-dasharray=%224%206%22%20d=%22M229%20221v74%22/%3E%3Cpath%20fill=%22%2311132e%22%20d=%22M263%20300V256h26V300z%22/%3E%3Cpath%20stroke=%22%23b877cc%22%20stroke-width=%222%22%20stroke-dasharray=%224%206%22%20d=%22M268%20263v32%22/%3E%3Cpath%20fill=%22%2311132e%22%20d=%22M289%20300V216h15V300z%22/%3E%3Cpath%20fill=%22%2311132e%22%20d=%22M304%20300V242h15V300z%22/%3E%3Cpath%20fill=%22%2311132e%22%20d=%22M319%20300V275h36V300z%22/%3E%3Cpath%20stroke=%22%23b877cc%22%20stroke-width=%222%22%20stroke-dasharray=%224%206%22%20d=%22M324%20282v13%22/%3E%3Cpath%20fill=%22%2311132e%22%20d=%22M355%20300V250h32V300z%22/%3E%3Cpath%20stroke=%22%23b877cc%22%20stroke-width=%222%22%20stroke-dasharray=%224%206%22%20d=%22M360%20257v38%22/%3E%3Cpath%20fill=%22%2311132e%22%20d=%22M387%20300V249h24V300z%22/%3E%3Cpath%20fill=%22%2311132e%22%20d=%22M411%20300V270h36V300z%22/%3E%3Cpath%20stroke=%22%23b877cc%22%20stroke-width=%222%22%20stroke-dasharray=%224%206%22%20d=%22M416%20277v18%22/%3E%3Cpath%20fill=%22%2311132e%22%20d=%22M447%20300V261h32V300z%22/%3E%3Cpath%20stroke=%22%23b877cc%22%20stroke-width=%222%22%20stroke-dasharray=%224%206%22%20d=%22M452%20268v27%22/%3E%3Cpath%20fill=%22%2311132e%22%20d=%22M479%20300V214h36V300z%22/%3E%3Cpath%20stroke=%22%23b877cc%22%20stroke-width=%222%22%20stroke-dasharray=%224%206%22%20d=%22M484%20221v74%22/%3E%3Cpath%20fill=%22%2311132e%22%20d=%22M515%20300V272h33V300z%22/%3E%3Cpath%20stroke=%22%23b877cc%22%20stroke-width=%222%22%20stroke-dasharray=%224%206%22%20d=%22M520%20279v16%22/%3E%3Cpath%20fill=%22%2311132e%22%20d=%22M548%20300V260h31V300z%22/%3E%3Cpath%20stroke=%22%23b877cc%22%20stroke-width=%222%22%20stroke-dasharray=%224%206%22%20d=%22M553%20267v28%22/%3E%3Cpath%20fill=%22%2311132e%22%20d=%22M579%20300V233h13V300z%22/%3E%3Cpath%20fill=%22%2311132e%22%20d=%22M592%20300V275h17V300z%22/%3E%3Cpath%20fill=%22%2311132e%22%20d=%22M609%20300V248h15V300z%22/%3E%3Cpath%20fill=%22%2311132e%22%20d=%22M624%20300V259h12V300z%22/%3E%3Cpath%20fill=%22%2311132e%22%20d=%22M636%20300V255h15V300z%22/%3E%3Cpath%20fill=%22%2311132e%22%20d=%22M651%20300V234h34V300z%22/%3E%3Cpath%20stroke=%22%23b877cc%22%20stroke-width=%222%22%20stroke-dasharray=%224%206%22%20d=%22M656%20241v54%22/%3E%3Cpath%20fill=%22%2311132e%22%20d=%22M685%20300V242h33V300z%22/%3E%3Cpath%20stroke=%22%23b877cc%22%20stroke-width=%222%22%20stroke-dasharray=%224%206%22%20d=%22M690%20249v46%22/%3E%3Cpath%20fill=%22%2311132e%22%20d=%22M718%20300V248h13V300z%22/%3E%3Cpath%20fill=%22%2311132e%22%20d=%22M731%20300V267h36V300z%22/%3E%3Cpath%20stroke=%22%23b877cc%22%20stroke-width=%222%22%20stroke-dasharray=%224%206%22%20d=%22M736%20274v21%22/%3E%3Cpath%20fill=%22%2311132e%22%20d=%22M767%20300V261h17V300z%22/%3E%3Cpath%20fill=%22%2311132e%22%20d=%22M784%20300V231h22V300z%22/%3E%3Cpath%20fill=%22%2311132e%22%20d=%22M806%20300V225h14V300z%22/%3E%3Cpath%20fill=%22%2311132e%22%20d=%22M820%20300V255h39V300z%22/%3E%3Cpath%20stroke=%22%23b877cc%22%20stroke-width=%222%22%20stroke-dasharray=%224%206%22%20d=%22M825%20262v33%22/%3E%3Cpath%20fill=%22%2311132e%22%20d=%22M859%20300V234h21V300z%22/%3E%3Cpath%20fill=%22%2311132e%22%20d=%22M880%20300V213h40V300z%22/%3E%3Cpath%20stroke=%22%23b877cc%22%20stroke-width=%222%22%20stroke-dasharray=%224%206%22%20d=%22M885%20220v75%22/%3E%3Cpath%20fill=%22%2311132e%22%20d=%22M920%20300V275h38V300z%22/%3E%3Cpath%20stroke=%22%23b877cc%22%20stroke-width=%222%22%20stroke-dasharray=%224%206%22%20d=%22M925%20282v13%22/%3E%3Cpath%20fill=%22%2311132e%22%20d=%22M958%20300V266h20V300z%22/%3E%3Cpath%20fill=%22%2311132e%22%20d=%22M978%20300V218h33V300z%22/%3E%3Cpath%20stroke=%22%23b877cc%22%20stroke-width=%222%22%20stroke-dasharray=%224%206%22%20d=%22M983%20225v70%22/%3E%3Cpath%20fill=%22%23100d28%22%20d=%22M0%20300H1000V460H0z%22/%3E%3Cpath%20stroke=%22%23cd54fb%22%20opacity=%22.55%22%20d=%22M0%20300h1000M0%20304h1000M0%20311h1000M0%20322h1000M0%20340h1000M0%20365h1000M0%20400h1000M0%20448h1000M0%20300L-1500%20460M31%20300L-1375%20460M62%20300L-1250%20460M93%20300L-1125%20460M125%20300L-1000%20460M156%20300L-875%20460M187%20300L-750%20460M218%20300L-625%20460M250%20300L-500%20460M281%20300L-375%20460M312%20300L-250%20460M343%20300L-125%20460M375%20300L0%20460M406%20300L125%20460M437%20300L250%20460M468%20300L375%20460M500%20300L500%20460M531%20300L625%20460M562%20300L750%20460M593%20300L875%20460M625%20300L1000%20460M656%20300L1125%20460M687%20300L1250%20460M718%20300L1375%20460M750%20300L1500%20460M781%20300L1625%20460M812%20300L1750%20460M843%20300L1875%20460M875%20300L2000%20460M906%20300L2125%20460M937%20300L2250%20460M968%20300L2375%20460M1000%20300L2500%20460%22/%3E%3C/svg%3E") center bottom / 100% 100% no-repeat,
+    radial-gradient(ellipse at 55% 63%,#b640b7 0%,#55277e 33%,#18143c 65%,#090a20 90%);
+}
+#hermes-friendly-chat[data-has-messages=false] .hf-stage::after {
+  inset: 0;
+  background: repeating-linear-gradient(transparent 0 3px, #09062222 3px 4px);
+}
+#hermes-friendly-chat .hf-actions button { color: var(--accent); }
+#hermes-friendly-chat [data-role=skills] {
+  color: #f0dfff;
+  padding-inline: 9px;
+  font-size: 13px;
+}
+#hermes-friendly-chat [data-role=skills][aria-expanded=true] { background: #37234e; }
+#hermes-friendly-chat kbd {
+  font: bold 15px/21px monospace;
+  width: 22px;
+  color: #ff94d9;
+  border-radius: 4px;
+  background: #271937;
+  border: 1px solid #91517e;
+}
+#hermes-friendly-chat[data-picking] :is(h1,.hf-suggestions,.hf-messages) { display: none; }
+#hermes-friendly-chat .hf-picker {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 85px;
+  max-height: 370px;
+  margin-block: auto 9px;
+  background: #0e1029fa;
+  border: 1px solid #7557a7;
+  border-radius: 12px;
+  overflow: hidden;
+}
+#hermes-friendly-chat .hf-picker header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-inline: 14px 4px;
+  font-size: 14px;
+  color: #ff9dde;
+  background: #211736;
+}
+#hermes-friendly-chat .hf-picker header span { color: var(--muted); font-size: 12px; }
+#hermes-friendly-chat [data-role=dismiss] { margin-inline-start: auto; font-size: 22px; }
+#hermes-friendly-chat [role=listbox] { overflow: auto; overscroll-behavior: contain; scrollbar-color: #655091 #15172c; scrollbar-width: thin; }
+#hermes-friendly-chat [role=option] {
+  display: grid;
+  grid-template-columns: minmax(140px, 36%) 1fr;
+  padding: 11px 14px;
+  gap: 15px;
+  align-items: center;
+  border-inline-start: 3px solid transparent;
+  cursor: pointer;
+  border-bottom: 1px solid #262343;
+  font-size: 14px;
+  color: #c6cbe0;
+}
+#hermes-friendly-chat [role=option] strong { font: bold 14px/1.5 Consolas, monospace; color: #78fcff; text-align: right; overflow-wrap: anywhere; }
+#hermes-friendly-chat [role=option] span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#hermes-friendly-chat [role=option]:hover { background: #222243; }
+#hermes-friendly-chat [role=option][aria-selected=true] { background: #16304a; border-inline-start-color: var(--accent); color: #fff; }
+#hermes-friendly-chat .hf-suggestion:hover:not(:disabled) { border-color: #db73ff; background-color: #291c46; }
+@container hermes-chat (max-width: 560px) {
+  #hermes-friendly-chat [role=option] { display: grid; grid-template-columns: 100%; gap: 1px; padding: 7px 10px; }
+  #hermes-friendly-chat [role=option] span { font-size: 12px; }
+  #hermes-friendly-chat .hf-picker header span { display: none; }
+  #hermes-friendly-chat .hf-actions { gap: 2px; }
+  #hermes-friendly-chat [data-role=skills] { padding-inline: 3px; }
+}
+@container hermes-chat (max-width: 310px) {
+  #hermes-friendly-chat [data-role=skills] { font-size: 0; gap: 0; }
+  #hermes-friendly-chat .hf-topbar strong { font-size: 15px; }
 }

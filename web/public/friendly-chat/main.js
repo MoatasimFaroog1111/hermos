@@ -1,6 +1,6 @@
-import { ConversationService } from "./conversationService.js";
-import { FriendlyChatView } from "./friendlyChatView.js";
-import { HermesGatewayAdapter } from "./hermesGatewayAdapter.js";
+import { ConversationService } from "./conversationService.js?v=neon1";
+import { FriendlyChatView } from "./friendlyChatView.js?v=neon1";
+import { HermesGatewayAdapter } from "./hermesGatewayAdapter.js?v=neon1";
 
 let mounted = null;
 

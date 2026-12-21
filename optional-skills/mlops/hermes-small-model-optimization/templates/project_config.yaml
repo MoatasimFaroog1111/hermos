@@ -1,0 +1,40 @@
+project:
+  name: ""
+  task: ""
+  domain: ""
+  languages: []
+  success_metric: ""
+  target_device: "cpu|cuda|xpu|npu|mobile|edge"
+
+constraints:
+  max_model_size_mb: null
+  max_memory_mb: null
+  max_latency_ms: null
+  budget: ""
+
+models:
+  teacher: ""
+  student: ""
+  dtype_before_quantization: "float16"
+  quantization: "int8|int4|custom"
+  group_size: 32
+
+training:
+  temperature: 4.0
+  alpha: 0.7
+  learning_rate: 0.00002
+  epochs: 3
+  use_qat_if_ptq_drop_exceeds_points: 1.0
+
+data:
+  train: ""
+  validation: ""
+  test: ""
+  calibration: ""
+  split: "80/10/10"
+
+acceptance:
+  min_metric: null
+  max_latency_ms: null
+  max_memory_mb: null
+  max_accuracy_drop_after_quantization_points: 1.0

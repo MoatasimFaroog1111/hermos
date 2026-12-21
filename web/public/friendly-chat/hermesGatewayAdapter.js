@@ -95,6 +95,22 @@ export class HermesGatewayAdapter extends AgentGatewayPort {
     return String(sessionId);
   }
 
+  async attachFile(sessionId, file) {
+    const dataUrl = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error("تعذّرت قراءة الملف"));
+      reader.onload = () => resolve(reader.result);
+      reader.readAsDataURL(file);
+    });
+    const result = await this.#request("file.attach", {
+      session_id: sessionId,
+      name: file.name,
+      data_url: dataUrl,
+    });
+    if (!result?.ref_text) throw new Error("تعذّر إرفاق الملف");
+    return result.ref_text;
+  }
+
   async sendPrompt(sessionId, text) {
     return this.#request(
       "prompt.submit",

@@ -1,23 +1,10 @@
 import { ConnectionState } from "./contracts.js";
-import { SkyScene } from "./skyScene.js";
 
 const QUICK_PROMPTS = [
-  {
-    title: "افحص المشروع",
-    text: "افحص المشروع الحالي وحدد أهم المشكلات والتحسينات المقترحة.",
-  },
-  {
-    title: "أنشئ خطة",
-    text: "أنشئ خطة عمل واضحة ومنظمة للمهمة التي سأرسلها لك.",
-  },
-  {
-    title: "ساعدني في البرمجة",
-    text: "ساعدني في كتابة كود نظيف مع شرح الخطوات والملفات التي ستتغير.",
-  },
-  {
-    title: "اشرح قدراتك",
-    text: "اشرح لي باختصار ما الذي تستطيع تنفيذه داخل هذا المشروع.",
-  },
+  { glyph: "chart", title: "حلّل بياناتي", text: "حلّل البيانات المرفقة وحدّد أهم الاتجاهات والقيم غير المعتادة." },
+  { glyph: "list", title: "ضع خطة", text: "ضع لي خطة عملية مرتبة حسب الأولوية لتحقيق الهدف التالي: " },
+  { glyph: "code", title: "راجع الكود", text: "راجع الكود التالي واشرح الأخطاء واقترح طريقة لاختبار الإصلاح: " },
+  { glyph: "edit", title: "اكتب رسالة", text: "اكتب رسالة مهنية مختصرة حول الموضوع التالي: " },
 ];
 
 /** Presentation layer. It knows DOM only and delegates every use case. */
@@ -30,14 +17,16 @@ export class FriendlyChatView {
   #latestAssistantId = null;
   #voiceEnabled = false;
   #recognition = null;
-  #skyScene = null;
-  #responseDismissed = false;
-  #messageCount = 0;
+  #rows = new Map();
+  #file = null;
+  #ready = false;
+  #uploading = false;
 
   constructor({ host, service }) {
     this.#host = host;
     this.#service = service;
     this.#root = document.createElement("section");
+    this.#root.lang = "ar";
     this.#root.id = "hermes-friendly-chat";
     this.#root.setAttribute("dir", "rtl");
     this.#root.innerHTML = template();
@@ -51,15 +40,13 @@ export class FriendlyChatView {
     wrapper.classList.add("friendly-chat-active");
     this.#cacheElements();
     this.#bindActions(wrapper);
-    this.#skyScene = new SkyScene(this.#elements.skyCanvas);
-    this.#skyScene.start();
     this.#unsubscribe = this.#service.subscribe((state) => this.render(state));
   }
 
   dispose() {
     this.#unsubscribe?.();
-    this.#recognition?.abort?.();
-    this.#skyScene?.dispose();
+    this.#cancelMic();
+    if (this.#voiceEnabled) window.speechSynthesis?.cancel();
     this.#root.remove();
   }
 
@@ -68,22 +55,24 @@ export class FriendlyChatView {
     const conversationTitle = getConversationTitle(state.messages);
     const hasMessages = state.messages.length > 0;
 
-    if (state.messages.length > this.#messageCount) this.#responseDismissed = false;
-    this.#messageCount = state.messages.length;
-
     this.#root.dataset.hasMessages = String(hasMessages);
-    this.#elements.statusText.textContent = status.text;
-    this.#elements.statusDot.dataset.state = status.state;
-    this.#elements.activity.textContent = state.activity || "جاهز";
-    this.#elements.error.hidden = !state.error;
-    this.#elements.errorText.textContent = state.error || "";
-    this.#elements.reconnect.hidden = state.connection === ConnectionState.OPEN;
-    this.#elements.send.disabled = state.busy || !state.sessionId;
-    this.#elements.stop.hidden = !state.busy;
-    this.#elements.newChat.disabled = state.connection !== ConnectionState.OPEN;
-    this.#elements.suggestions.hidden = hasMessages;
-    this.#elements.messagesPanel.hidden = !hasMessages || this.#responseDismissed;
-    this.#elements.conversationTitle.textContent = conversationTitle;
+    const ui = this.#elements;
+    ui.statusText.textContent = status.text;
+    ui.statusDot.dataset.state = status.state;
+    const online = state.connection === ConnectionState.OPEN;
+    const disconnected = [ConnectionState.CLOSED, ConnectionState.ERROR].includes(state.connection);
+    ui.activity.textContent = state.activity || "";
+    ui.error.hidden = !state.error && !disconnected;
+    ui.errorText.textContent = state.error || (disconnected ? status.text : "");
+    ui.reconnect.hidden = !disconnected && (online || !state.error);
+    this.#ready = online && !!state.sessionId && !state.busy;
+    ui.stop.hidden = !state.busy || !state.sessionId || this.#uploading;
+    ui.send.hidden = !ui.stop.hidden;
+    ui.newChat.disabled = !online || state.busy || this.#uploading;
+    ui.suggestions.hidden = ui.greeting.hidden = hasMessages;
+    ui.messages.hidden = !hasMessages;
+    ui.conversationTitle.textContent = hasMessages ? conversationTitle : "";
+    this.#updateSend();
     this.#renderMessages(state.messages);
 
     const lastAssistant = [...state.messages].reverse().find((item) => item.role === "assistant");
@@ -103,10 +92,13 @@ export class FriendlyChatView {
     const byRole = (role) => this.#root.querySelector(`[data-role="${role}"]`);
     this.#elements = {
       returnButton: byRole("return-simple"),
-      skyCanvas: byRole("sky-canvas"),
-      messagesPanel: byRole("messages-panel"),
+      greeting: byRole("greeting"),
       messages: byRole("messages"),
-      responseClose: byRole("response-close"),
+      file: byRole("file"),
+      attach: byRole("attach"),
+      fileChip: byRole("file-chip"),
+      filename: byRole("filename"),
+      remove: byRole("remove"),
       suggestions: byRole("suggestions"),
       composer: byRole("composer"),
       send: byRole("send"),
@@ -125,44 +117,101 @@ export class FriendlyChatView {
     };
   }
 
-  #bindActions(wrapper) {
-    const focusComposer = () => window.setTimeout(() => this.#elements.composer.focus(), 0);
+  #updateSend() {
+    const ui = this.#elements;
+    ui.send.disabled = !this.#ready || this.#uploading || !ui.composer.value.trim();
+    ui.attach.disabled = ui.remove.disabled = ui.mic.disabled = this.#uploading;
+  }
 
+  #selectFile(file) {
+    this.#file = file;
+    this.#elements.fileChip.hidden = !file;
+    this.#elements.filename.textContent = file?.name || "";
+    this.#elements.file.value = "";
+  }
+
+  #bindActions(wrapper) {
+    const ui = this.#elements;
+    const focusComposer = () => ui.composer.focus();
     const startNewConversation = async () => {
-      this.#responseDismissed = false;
+      this.#cancelMic();
+      this.#selectFile(null);
+      ui.composer.value = "";
+      resizeComposer(ui.composer);
       await this.#service.newConversation();
       focusComposer();
     };
 
     const sendCurrent = async () => {
-      const text = this.#elements.composer.value;
-      this.#responseDismissed = false;
-      if (!(await this.#service.send(text))) return;
-      this.#elements.composer.value = "";
-      resizeComposer(this.#elements.composer);
+      if (ui.send.disabled || ui.send.hidden) return;
+      this.#cancelMic();
+      const text = ui.composer.value;
+      this.#uploading = Boolean(this.#file);
+      this.#updateSend();
+      try {
+        if (!(await this.#service.send(text, this.#file))) return;
+        if (ui.composer.value === text) ui.composer.value = "";
+        this.#selectFile(null);
+        resizeComposer(ui.composer);
+        focusComposer();
+      } finally {
+        this.#uploading = false;
+        this.render(this.#service.snapshot);
+      }
     };
 
-    this.#elements.send.addEventListener("click", sendCurrent);
-    this.#elements.composer.addEventListener("input", () =>
-      resizeComposer(this.#elements.composer),
-    );
-    this.#elements.composer.addEventListener("keydown", (event) => {
-      if (event.key === "Enter" && !event.shiftKey) {
+    ui.attach.addEventListener("click", () => {
+      // Prefer the installed Hermes attachment extension when present.
+      const external = document.querySelector(".hermes-attachment-bar .hermes-attachment-button");
+      (external || ui.file).click();
+    });
+    ui.file.addEventListener("change", () => {
+      const file = ui.file.files[0];
+      if (!file) return;
+      if (!file.size || file.size > 8 * 1024 * 1024) {
+        ui.file.value = "";
+        ui.error.hidden = false;
+        ui.errorText.textContent = "اختر ملفًا غير فارغ بحجم لا يتجاوز ٨ ميغابايت.";
+        return;
+      }
+      this.#selectFile(file);
+      this.render(this.#service.snapshot);
+      focusComposer();
+    });
+    ui.remove.addEventListener("click", () => this.#selectFile(null));
+    ui.send.addEventListener("click", sendCurrent);
+    ui.composer.addEventListener("input", (event) => {
+      if (event.isTrusted) this.#cancelMic();
+      resizeComposer(ui.composer);
+      this.#updateSend();
+    });
+    ui.composer.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
         event.preventDefault();
         void sendCurrent();
       }
     });
 
-    this.#elements.newChat.addEventListener("click", startNewConversation);
+    ui.newChat.addEventListener("click", startNewConversation);
     this.#elements.stop.addEventListener("click", () => this.#service.interrupt());
     this.#elements.reconnect.addEventListener("click", () => this.#service.reconnect());
-    this.#elements.responseClose.addEventListener("click", () => {
-      this.#responseDismissed = true;
-      this.#elements.messagesPanel.hidden = true;
-      focusComposer();
+    ui.messages.addEventListener("click", async (event) => {
+      const button = event.target.closest("[data-copy]");
+      if (!button) return;
+      const item = this.#service.snapshot.messages.find((entry) => entry.id === button.dataset.copy);
+      if (!item) return;
+      try {
+        await navigator.clipboard.writeText(item.content);
+        button.innerHTML = icon("check");
+        window.setTimeout(() => { button.innerHTML = icon("copy"); }, 1500);
+      } catch {
+        ui.error.hidden = false;
+        ui.errorText.textContent = "تعذّر النسخ التلقائي. حدّد النص وانسخه يدويًا.";
+      }
     });
 
     this.#elements.advanced.addEventListener("click", () => {
+      this.#cancelMic();
       wrapper.classList.remove("friendly-chat-active");
       wrapper.classList.add("friendly-chat-advanced");
       this.#root.dataset.mode = "advanced";
@@ -184,38 +233,65 @@ export class FriendlyChatView {
       if (!this.#voiceEnabled) window.speechSynthesis?.cancel?.();
     });
 
-    this.#elements.mic.addEventListener("click", () => this.#toggleMicrophone(sendCurrent));
+    this.#elements.mic.addEventListener("click", () => this.#toggleMicrophone());
 
     for (const button of this.#root.querySelectorAll("[data-prompt]")) {
       button.addEventListener("click", () => {
-        this.#elements.composer.value = button.dataset.prompt || "";
-        resizeComposer(this.#elements.composer);
+        this.#cancelMic();
+        const { selectionStart, selectionEnd, value, maxLength } = ui.composer;
+        const room = maxLength - value.length + selectionEnd - selectionStart;
+        ui.composer.setRangeText((button.dataset.prompt || "").slice(0, room), selectionStart, selectionEnd, "end");
+        ui.composer.dispatchEvent(new Event("input"));
         focusComposer();
       });
     }
   }
 
   #renderMessages(messages) {
-    this.#elements.messages.innerHTML = messages
-      .map((item) => {
-        const direction = containsArabic(item.content) ? "rtl" : "ltr";
-        const body = renderText(item.content || (item.streaming ? "…" : ""));
-        const label = item.role === "user" ? "أنت" : item.role === "notice" ? "تنبيه" : "Hermes";
-        return `
-          <article class="hf-message hf-${item.role}" dir="${direction}">
-            <div class="hf-message-label">${label}</div>
-            <div class="hf-message-body">${body}</div>
-            ${item.streaming ? '<span class="hf-streaming" aria-label="جارٍ الكتابة"><i></i><i></i><i></i></span>' : ""}
-          </article>`;
-      })
-      .join("");
-
-    window.requestAnimationFrame(() => {
-      this.#elements.messages.scrollTop = this.#elements.messages.scrollHeight;
-    });
+    const log = this.#elements.messages;
+    const follow = log.scrollHeight - log.scrollTop - log.clientHeight < 64;
+    if (!messages.length) {
+      this.#rows.clear();
+      if (log.childElementCount) log.replaceChildren();
+      return;
+    }
+    // Keep previous turns mounted while the last response streams.
+    let added = false;
+    for (const item of messages) {
+      let row = this.#rows.get(item.id);
+      if (row && row.dataset.done === "true") continue;
+      if (!row) {
+        row = document.createElement("article");
+        row.className = "hf-message hf-" + item.role;
+        row.setAttribute("aria-label", item.role === "user" ? "أنت" : item.role === "notice" ? "تنبيه" : "Hermes");
+        this.#rows.set(item.id, row);
+        log.append(row);
+        added = true;
+      }
+      const body = renderText(item.content || (item.streaming ? "…" : ""));
+      row.innerHTML = `<div dir="auto" class="hf-message-body">${body}</div>`;
+      if (item.role === "assistant" && !item.streaming) {
+        const copy = document.createElement("button");
+        copy.type = "button";
+        copy.dataset.copy = item.id;
+        copy.setAttribute("aria-label", "نسخ الرد");
+        copy.title = "نسخ الرد";
+        copy.innerHTML = icon("copy");
+        row.append(copy);
+      }
+      row.dataset.done = String(!item.streaming);
+    }
+    if (follow || (added && messages.at(-1).role === "user")) log.scrollTop = log.scrollHeight;
   }
 
-  #toggleMicrophone(sendCurrent) {
+  #cancelMic() {
+    const current = this.#recognition;
+    this.#recognition = null;
+    current?.abort();
+    if (this.#elements.mic) this.#elements.mic.dataset.listening = "false";
+  }
+
+  #toggleMicrophone() {
     const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!Recognition) {
       this.#elements.error.hidden = false;
@@ -225,12 +301,11 @@ export class FriendlyChatView {
     }
 
     if (this.#recognition) {
-      this.#recognition.abort();
-      this.#recognition = null;
-      this.#elements.mic.dataset.listening = "false";
+      this.#cancelMic();
       return;
     }
 
+    const original = this.#elements.composer.value.trim();
     const recognition = new Recognition();
     this.#recognition = recognition;
     recognition.lang = "ar-SA";
@@ -238,106 +313,106 @@ export class FriendlyChatView {
     recognition.continuous = false;
 
     recognition.onstart = () => {
-      this.#elements.mic.dataset.listening = "true";
-      this.#elements.activity.textContent = "أستمع إليك…";
+      if (this.#recognition === recognition) this.#elements.mic.dataset.listening = "true";
     };
     recognition.onresult = (event) => {
-      let transcript = "";
-      for (let index = event.resultIndex; index < event.results.length; index += 1) {
-        transcript += event.results[index]?.[0]?.transcript || "";
-      }
-      this.#elements.composer.value = transcript.trim();
-      resizeComposer(this.#elements.composer);
+      if (this.#recognition !== recognition) return;
+      const text = Array.from(event.results, (result) => result[0].transcript).join("");
+      const input = this.#elements.composer;
+      input.value = [original, text.trim()].filter(Boolean).join(" ").slice(0, input.maxLength);
+      input.dispatchEvent(new Event("input"));
     };
     recognition.onerror = (event) => {
+      if (this.#recognition !== recognition) return;
       this.#elements.error.hidden = false;
       this.#elements.errorText.textContent = `تعذر التعرف على الصوت: ${event.error || "خطأ غير معروف"}`;
     };
     recognition.onend = () => {
+      if (this.#recognition !== recognition) return;
       this.#recognition = null;
       this.#elements.mic.dataset.listening = "false";
-      if (this.#elements.composer.value.trim()) void sendCurrent();
+      this.#elements.composer.focus();
     };
-    recognition.start();
+    try {
+      recognition.start();
+    } catch {
+      this.#cancelMic();
+      this.#elements.error.hidden = false;
+      this.#elements.errorText.textContent = "تعذر تشغيل الميكروفون. تحقق من إذن المتصفح.";
+    }
   }
+}
+
+const paths = {
+  add: "M12 5v14M5 12h14",
+  mic: "M9 5a3 3 0 1 1 6 0v6a3 3 0 0 1-6 0ZM5 10v1a7 7 0 0 0 14 0v-1M12 18v4",
+  send: "M12 20V4m-7 7 7-7 7 7",
+  stop: "M6 6h12v12H6Z",
+  voice: "M3 9h4l5-4v14l-5-4H3ZM16 9q3 3 0 6M19 5q7 7 0 14",
+  terminal: "M4 4h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1ZM7 9l3 3-3 3m6 0h4",
+  edit: "M12 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M17 4l3 3m-9 9-4 1 1-4L18 3a2.12 2.12 0 0 1 3 3Z",
+  chart: "M4 19V9m6 10V4m6 15v-7m5 7H2",
+  list: "m3 6 2 2 3-4m4 2h9M3 13l2 2 3-4m4 2h9M4 20h2m6 0h9",
+  code: "m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16",
+  close: "m6 6 12 12M6 18 18 6",
+  copy: "M9 9h12v12H9zM5 15H3V3h12v2",
+  check: "M4 12l5 5L20 6",
+};
+
+function icon(name) {
+  return `<svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none"
+    stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="${paths[name]}"/></svg>`;
 }
 
 function template() {
   const prompts = QUICK_PROMPTS.map(
-    ({ title, text }) => `
+    ({ title, text, glyph }) => `
       <button type="button" class="hf-suggestion" data-prompt="${escapeAttribute(text)}">
-        <strong>${escapeHtml(title)}</strong>
-        <span>${escapeHtml(text)}</span>
+        ${icon(glyph)}${escapeHtml(title)}
       </button>`,
   ).join("");
 
   return `
     <button type="button" class="hf-return" data-role="return-simple">العودة إلى المحادثة</button>
     <div class="hf-shell">
-      <canvas class="hf-sky-canvas" data-role="sky-canvas" aria-hidden="true"></canvas>
-      <div class="hf-sky-haze" aria-hidden="true"></div>
-
       <header class="hf-topbar">
-        <div class="hf-brand" aria-label="Hermes">
-          <span class="hf-brand-diamond">◇</span>
-          <div>
-            <strong>Hermes</strong>
-            <small data-role="conversation-title">محادثة جديدة</small>
-          </div>
-        </div>
-        <div class="hf-top-actions">
-          <div class="hf-connection" title="حالة الاتصال">
-            <span class="hf-status-dot" data-role="status-dot"></span>
-            <span data-role="status-text">جارٍ الاتصال…</span>
-          </div>
-          <button type="button" class="hf-icon-button" data-role="voice" data-enabled="false" aria-pressed="false" title="قراءة الردود صوتيًا">◉</button>
-          <button type="button" class="hf-icon-button" data-role="advanced" title="الوضع المتقدم">⌘</button>
-          <button type="button" class="hf-new-chat" data-role="new-chat">＋ محادثة جديدة</button>
-        </div>
+        <strong dir="ltr">Hermes</strong>
+        <span class="hf-connection" role="status">
+          <span data-role="status-dot"></span><span data-role="status-text"></span>
+        </span>
+        <span data-role="conversation-title" dir="auto"></span>
+        <button type="button" data-role="voice" aria-pressed="false" title="قراءة الردود صوتيًا" aria-label="قراءة الردود صوتيًا">${icon("voice")}</button>
+        <button type="button" data-role="advanced" aria-label="الوضع المتقدم" title="الوضع المتقدم">${icon("terminal")}</button>
+        <button type="button" class="hf-new-chat" data-role="new-chat" aria-label="محادثة جديدة" title="محادثة جديدة">
+          ${icon("edit")}<span>محادثة جديدة</span>
+        </button>
       </header>
 
-      <main class="hf-stage">
-        <section class="hf-empty" data-role="suggestions">
-          <div class="hf-hero-mark">◇</div>
-          <p class="hf-eyebrow">وكيلك الذكي المتصل بالمشروع</p>
-          <h1>كيف يمكنني مساعدتك؟</h1>
-          <p class="hf-hero-copy">اكتب طلبك بصورة طبيعية، وسيعمل Hermes على تنفيذه عبر الجلسة الآمنة والأدوات المتاحة.</p>
-          <div class="hf-suggestions">${prompts}</div>
-        </section>
-
-        <section class="hf-response-panel" data-role="messages-panel" hidden>
-          <header class="hf-response-header">
-            <div>
-              <strong>استجابة Hermes</strong>
-              <span data-role="activity">جارٍ التجهيز…</span>
-            </div>
-            <button type="button" class="hf-response-close" data-role="response-close" aria-label="إغلاق الاستجابة">×</button>
-          </header>
-          <div class="hf-messages" data-role="messages" aria-live="polite"></div>
-        </section>
-      </main>
-
-      <div class="hf-error" data-role="error" hidden>
-        <span data-role="error-text"></span>
-        <button type="button" data-role="reconnect">إعادة الاتصال</button>
-      </div>
-
-      <footer class="hf-footer">
-        <div class="hf-composer-shell">
-          <div class="hf-composer-wrap">
-            <textarea data-role="composer" rows="1" maxlength="20000" placeholder="اكتب رسالتك هنا..." aria-label="رسالتك إلى Hermes"></textarea>
-            <div class="hf-composer-actions">
-              <button type="button" class="hf-tool-button hf-mic" data-role="mic" data-listening="false" title="استخدام الميكروفون">◉</button>
-              <button type="button" class="hf-stop" data-role="stop" hidden title="إيقاف التنفيذ">■</button>
-              <button type="button" class="hf-send" data-role="send" aria-label="إرسال الرسالة">↑</button>
-            </div>
+      <div class="hf-stage">
+        <h1 data-role="greeting"><span class="hf-star" aria-hidden="true"></span>من أين نبدأ؟</h1>
+        <div class="hf-messages" data-role="messages" role="log" aria-label="المحادثة" hidden></div>
+        <div class="hf-error" data-role="error" role="alert" hidden>
+          <span data-role="error-text"></span>
+          <button type="button" data-role="reconnect">إعادة الاتصال</button>
+        </div>
+        <div class="hf-composer">
+          <div class="hf-file" data-role="file-chip" hidden>
+            <bdi data-role="filename"></bdi>
+            <button type="button" data-role="remove" aria-label="إزالة المرفق">${icon("close")}</button>
           </div>
-          <div class="hf-footer-meta">
-            <span class="hf-activity-mobile" data-role="activity-copy">متصل بخدمة Hermes</span>
-            <span>راجع النتائج المهمة قبل اعتمادها.</span>
+          <textarea data-role="composer" dir="auto" rows="1" maxlength="20000" placeholder="اسأل Hermes" aria-label="رسالتك إلى Hermes"></textarea>
+          <div class="hf-actions">
+            <input type="file" data-role="file" hidden>
+            <button type="button" data-role="attach" title="إرفاق ملف" aria-label="إرفاق ملف">${icon("add")}</button>
+            <span data-role="activity" role="status"></span>
+            <button type="button" class="hf-mic" data-role="mic" aria-label="إملاء صوتي" title="إملاء صوتي" data-listening="false">${icon("mic")}</button>
+            <button type="button" class="hf-stop" data-role="stop" hidden aria-label="إيقاف التنفيذ" title="إيقاف التنفيذ">${icon("stop")}</button>
+            <button type="button" class="hf-send" data-role="send" aria-label="إرسال الرسالة" title="إرسال الرسالة">${icon("send")}</button>
           </div>
         </div>
-      </footer>
+        <div class="hf-suggestions" data-role="suggestions">${prompts}</div>
+      </div>
     </div>`;
 }
 

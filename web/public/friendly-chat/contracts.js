@@ -18,6 +18,10 @@ export class AgentGatewayPort {
     throw new Error("AgentGatewayPort.createSession() must be implemented");
   }
 
+  async attachFile(_sessionId, _file) {
+    throw new Error("AgentGatewayPort.attachFile() must be implemented");
+  }
+
   async sendPrompt(_sessionId, _text) {
     throw new Error("AgentGatewayPort.sendPrompt() must be implemented");
   }

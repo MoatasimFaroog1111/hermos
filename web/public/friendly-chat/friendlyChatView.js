@@ -1,4 +1,4 @@
-import { ConnectionState } from "./contracts.js";
+import { ConnectionState } from "./contracts.js?v=neon1";
 
 const QUICK_PROMPTS = [
   { glyph: "chart", title: "حلّل بياناتي", text: "حلّل البيانات المرفقة وحدّد أهم الاتجاهات والقيم غير المعتادة." },
@@ -21,6 +21,11 @@ export class FriendlyChatView {
   #file = null;
   #ready = false;
   #uploading = false;
+  #catalog = null;
+  #matches = [];
+  #lookup = 0;
+  #active = 0;
+  #selected = null;
 
   constructor({ host, service }) {
     this.#host = host;
@@ -44,6 +49,7 @@ export class FriendlyChatView {
   }
 
   dispose() {
+    this.#lookup++;
     this.#unsubscribe?.();
     this.#cancelMic();
     if (this.#voiceEnabled) window.speechSynthesis?.cancel();
@@ -101,6 +107,11 @@ export class FriendlyChatView {
       remove: byRole("remove"),
       suggestions: byRole("suggestions"),
       composer: byRole("composer"),
+      picker: byRole("skill-picker"),
+      count: byRole("skill-count"),
+      options: byRole("skill-options"),
+      skills: byRole("skills"),
+      dismiss: byRole("dismiss"),
       send: byRole("send"),
       stop: byRole("stop"),
       newChat: byRole("new-chat"),
@@ -119,7 +130,7 @@ export class FriendlyChatView {
 
   #updateSend() {
     const ui = this.#elements;
-    ui.send.disabled = !this.#ready || this.#uploading || !ui.composer.value.trim();
+    ui.send.disabled = !this.#ready || this.#uploading || !ui.composer.value.trim() || !ui.picker.hidden || ui.composer.value.trim() === "/";
     ui.attach.disabled = ui.remove.disabled = ui.mic.disabled = this.#uploading;
   }
 
@@ -130,6 +141,99 @@ export class FriendlyChatView {
     this.#elements.file.value = "";
   }
 
+  #closeSkills() {
+    const ui = this.#elements;
+    this.#lookup++;
+    ui.picker.hidden = true;
+    this.#root.removeAttribute("data-picking");
+    ui.composer.removeAttribute("aria-activedescendant");
+    ui.skills.setAttribute("aria-expanded", "false");
+    this.#matches = [];
+    this.#updateSend();
+  }
+
+  #highlight(index) {
+    const ui = this.#elements;
+    const options = ui.options.children;
+    if (!options.length) return;
+    options[this.#active]?.setAttribute("aria-selected", "false");
+    this.#active = (index + options.length) % options.length;
+    const option = options[this.#active];
+    option.setAttribute("aria-selected", "true");
+    ui.composer.setAttribute("aria-activedescendant", option.id);
+    option.scrollIntoView({ block: "nearest" });
+  }
+
+  async #showSkills(query) {
+    const ui = this.#elements;
+    const id = ++this.#lookup;
+    ui.picker.hidden = false;
+    this.#root.dataset.picking = "true";
+    ui.skills.setAttribute("aria-expanded", "true");
+    ui.composer.removeAttribute("aria-activedescendant");
+    ui.options.replaceChildren();
+    this.#matches = [];
+    this.#updateSend();
+    ui.count.textContent = "جارٍ تحميل المهارات…";
+    try {
+      this.#catalog ??= this.#service.listSkills();
+      const skills = await this.#catalog;
+      if (id !== this.#lookup) return;
+      const term = query.toLowerCase();
+      const prefix = (s) => s.command.slice(1).toLowerCase().startsWith(term);
+      this.#matches = skills.filter((s) =>
+        s.command.toLowerCase().includes(term) || s.description.toLowerCase().includes(term)
+      ).sort((a, b) => Number(prefix(b)) - Number(prefix(a)));
+      const count = this.#matches.length;
+      ui.count.textContent = count ? "المهارات · " + count
+        : skills.length ? "لا توجد مهارة مطابقة" : "لا توجد مهارات مفعّلة";
+      const rows = document.createDocumentFragment();
+      this.#matches.forEach(({ command, description }, index) => {
+        const row = document.createElement("div");
+        row.setAttribute("role", "option");
+        row.id = "hf-skill-" + index;
+        row.dataset.index = index;
+        row.setAttribute("aria-selected", "false");
+        const name = document.createElement("strong");
+        name.dir = "ltr";
+        name.textContent = command;
+        const info = document.createElement("span");
+        info.dir = "auto";
+        info.textContent = description;
+        row.title = description;
+        row.append(name, info);
+        rows.append(row);
+      });
+      ui.options.append(rows);
+      ui.options.scrollTop = 0;
+      this.#highlight(0);
+    } catch {
+      if (id !== this.#lookup) return;
+      this.#catalog = null;
+      ui.count.textContent = "تعذّر تحميل المهارات. أعد فتح القائمة للمحاولة.";
+    }
+  }
+
+  #pick(index) {
+    const ui = this.#elements;
+    const item = this.#matches[index];
+    if (!item) return;
+    const draft = this.#selected
+      ? ui.composer.value.slice(this.#selected.length).trimStart()
+      : ui.composer.value.replace(/^\/[^\s/]*$/u, "");
+    const value = item.command + " " + draft;
+    if (value.length > ui.composer.maxLength) {
+      ui.count.textContent = "اختصر الرسالة قبل إضافة المهارة";
+      return;
+    }
+    this.#selected = item.command;
+    ui.composer.value = value;
+    this.#closeSkills();
+    resizeComposer(ui.composer);
+    ui.composer.focus();
+    ui.composer.setSelectionRange(value.length, value.length);
+  }
+
   #bindActions(wrapper) {
     const ui = this.#elements;
     const focusComposer = () => ui.composer.focus();
@@ -137,6 +241,8 @@ export class FriendlyChatView {
       this.#cancelMic();
       this.#selectFile(null);
       ui.composer.value = "";
+      this.#selected = this.#catalog = null;
+      this.#closeSkills();
       resizeComposer(ui.composer);
       await this.#service.newConversation();
       focusComposer();
@@ -146,11 +252,14 @@ export class FriendlyChatView {
       if (ui.send.disabled || ui.send.hidden) return;
       this.#cancelMic();
       const text = ui.composer.value;
-      this.#uploading = Boolean(this.#file);
+      this.#uploading = Boolean(this.#file || this.#selected);
       this.#updateSend();
       try {
-        if (!(await this.#service.send(text, this.#file))) return;
-        if (ui.composer.value === text) ui.composer.value = "";
+        if (!(await this.#service.send(text, this.#file, this.#selected))) return;
+        if (ui.composer.value === text) {
+          ui.composer.value = "";
+          this.#selected = null;
+        }
         this.#selectFile(null);
         resizeComposer(ui.composer);
         focusComposer();
@@ -180,13 +289,60 @@ export class FriendlyChatView {
     });
     ui.remove.addEventListener("click", () => this.#selectFile(null));
     ui.send.addEventListener("click", sendCurrent);
+    const dismiss = () => {
+      if (ui.composer.value === "/") ui.composer.value = "";
+      this.#closeSkills();
+      focusComposer();
+    };
+    ui.dismiss.addEventListener("click", dismiss);
+    ui.skills.addEventListener("click", () => {
+      this.#cancelMic();
+      if (!ui.picker.hidden) return dismiss();
+      if (!ui.composer.value) ui.composer.value = "/";
+      this.#catalog = null;
+      focusComposer();
+      void this.#showSkills("");
+    });
+    ui.options.addEventListener("mousedown", (event) => event.preventDefault());
+    ui.options.addEventListener("click", (event) => {
+      const row = event.target.closest("[data-index]");
+      if (row) this.#pick(Number(row.dataset.index));
+    });
+    this.#root.addEventListener("pointerdown", (event) => {
+      if (!ui.picker.hidden && !event.target.closest(".hf-picker, textarea, [data-role=skills]")) {
+        this.#closeSkills();
+      }
+    });
     ui.composer.addEventListener("input", (event) => {
       if (event.isTrusted) this.#cancelMic();
+      const value = ui.composer.value;
+      if (this.#selected && value.split(/\s/u)[0] !== this.#selected) this.#selected = null;
+      if (/^\/[^\s/]*$/u.test(value)) {
+        if (ui.picker.hidden) this.#catalog = null;
+        void this.#showSkills(value.slice(1));
+      } else if (!ui.picker.hidden) {
+        this.#closeSkills();
+      }
       resizeComposer(ui.composer);
       this.#updateSend();
     });
     ui.composer.addEventListener("keydown", (event) => {
-      if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+      if (event.isComposing) return;
+      if (!ui.picker.hidden && !event.shiftKey) {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          return dismiss();
+        }
+        if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+          event.preventDefault();
+          return this.#highlight(this.#active + (event.key === "ArrowDown" ? 1 : -1));
+        }
+        if (event.key === "Enter" || (event.key === "Tab" && this.#matches.length)) {
+          event.preventDefault();
+          return this.#pick(this.#active);
+        }
+      }
+      if (event.key === "Enter" && !event.shiftKey) {
         event.preventDefault();
         void sendCurrent();
       }
@@ -212,6 +368,7 @@ export class FriendlyChatView {
 
     this.#elements.advanced.addEventListener("click", () => {
       this.#cancelMic();
+      this.#closeSkills();
       wrapper.classList.remove("friendly-chat-active");
       wrapper.classList.add("friendly-chat-advanced");
       this.#root.dataset.mode = "advanced";
@@ -396,15 +553,24 @@ function template() {
           <span data-role="error-text"></span>
           <button type="button" data-role="reconnect">إعادة الاتصال</button>
         </div>
+        <section data-role="skill-picker" class="hf-picker" aria-label="اختيار المهارة" hidden>
+          <header>
+            <strong data-role="skill-count" role="status"></strong>
+            <span>↑ ↓ للتنقل · Enter للاختيار</span>
+            <button type="button" data-role="dismiss" aria-label="إغلاق المهارات">×</button>
+          </header>
+          <div id="hf-skills" data-role="skill-options" role="listbox" aria-label="المهارات"></div>
+        </section>
         <div class="hf-composer">
           <div class="hf-file" data-role="file-chip" hidden>
             <bdi data-role="filename"></bdi>
             <button type="button" data-role="remove" aria-label="إزالة المرفق">${icon("close")}</button>
           </div>
-          <textarea data-role="composer" dir="auto" rows="1" maxlength="20000" placeholder="اسأل Hermes" aria-label="رسالتك إلى Hermes"></textarea>
+          <textarea data-role="composer" aria-autocomplete="list" aria-controls="hf-skills" dir="auto" rows="1" maxlength="20000" placeholder="اسأل Hermes" aria-label="رسالتك إلى Hermes"></textarea>
           <div class="hf-actions">
             <input type="file" data-role="file" hidden>
             <button type="button" data-role="attach" title="إرفاق ملف" aria-label="إرفاق ملف">${icon("add")}</button>
+            <button type="button" data-role="skills" aria-controls="hf-skills" aria-expanded="false" title="عرض المهارات (/)" aria-label="عرض المهارات"><kbd>/</kbd> المهارات</button>
             <span data-role="activity" role="status"></span>
             <button type="button" class="hf-mic" data-role="mic" aria-label="إملاء صوتي" title="إملاء صوتي" data-listening="false">${icon("mic")}</button>
             <button type="button" class="hf-stop" data-role="stop" hidden aria-label="إيقاف التنفيذ" title="إيقاف التنفيذ">${icon("stop")}</button>

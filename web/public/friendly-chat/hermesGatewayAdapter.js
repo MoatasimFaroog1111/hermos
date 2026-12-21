@@ -1,4 +1,4 @@
-import { AgentGatewayPort, ConnectionState } from "./contracts.js";
+import { AgentGatewayPort, ConnectionState } from "./contracts.js?v=neon1";
 
 const REQUEST_TIMEOUT_MS = 120_000;
 const PROMPT_TIMEOUT_MS = 1_800_000;
@@ -93,6 +93,25 @@ export class HermesGatewayAdapter extends AgentGatewayPort {
       throw new Error("لم يرجع Hermes رقم جلسة صالحًا");
     }
     return String(sessionId);
+  }
+
+  async listSkills() {
+    return skillOptions(await this.#request("commands.catalog", {}, 15000));
+  }
+
+  async expandSkill(sessionId, command, arg) {
+    // Only dispatch a current skill. The same RPC can also run shell aliases.
+    const allowed = await this.listSkills();
+    if (!allowed.some((skill) => skill.command === command)) {
+      throw new Error("المهارة غير متاحة الآن. اكتب / لتحديث القائمة.");
+    }
+    const result = await this.#request("command.dispatch", {
+      session_id: sessionId, name: command.slice(1), arg,
+    });
+    if (result?.type !== "skill" || typeof result.message !== "string" || !result.message.trim()) {
+      throw new Error("تعذّر تجهيز المهارة. راجع اختيارك ثم أعد المحاولة.");
+    }
+    return result.message;
   }
 
   async attachFile(sessionId, file) {
@@ -226,6 +245,26 @@ export class HermesGatewayAdapter extends AgentGatewayPort {
     }
     this.#pending.clear();
   }
+}
+
+export function skillOptions(catalog) {
+  if (!Array.isArray(catalog?.pairs) || !catalog.canon) throw new Error("تعذّر قراءة المهارات");
+  const { pairs, skills, skill_count: count, canon } = catalog;
+  // Older gateways append the skill rows to pairs and report only their count.
+  const legacy = Number.isInteger(count) && count > 0 && count <= pairs.length
+    ? pairs.slice(-count).map(([key]) => key) : [];
+  if ((!skills && count == null) || (!count && catalog.warning?.includes("skill discovery"))) {
+    throw new Error("تعذّر قراءة المهارات");
+  }
+  const descriptions = new Map(pairs);
+  return (skills ? Object.keys(skills) : legacy)
+    .filter((key) => /^\/[\p{L}\p{N}_.-]+$/u.test(key) && !Object.hasOwn(canon, key.toLowerCase()))
+    .map((command) => ({
+      command,
+      description: String(descriptions.get(command) || "").slice(0, 160),
+      usage: Number(skills?.[command]?.usage) || 0,
+    }))
+    .sort((a, b) => b.usage - a.usage || a.command.localeCompare(b.command));
 }
 
 function normalizeBasePath(value) {

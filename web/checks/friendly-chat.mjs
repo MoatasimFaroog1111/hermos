@@ -62,3 +62,42 @@ test("failed staging never sends an incomplete prompt", async () => {
   assert.deepEqual(service.snapshot.messages, []);
   assert.deepEqual(requests, []);
 });
+
+import { skillOptions } from "../public/friendly-chat/hermesGatewayAdapter.js";
+
+test("skill picker excludes aliases, built-ins and quick commands", () => {
+  const catalog = {
+    pairs: [["/help", "help"], ["/custom", "exec"], ["/excel", "data"], ["/pdf", "docs"]],
+    canon: { "/help": "/help", "/custom": "/custom", "/x": "/help" },
+    skills: { "/excel": {}, "/pdf": { usage: 5 }, "/custom": {}, "/X": {}, "/bad name": {} },
+  };
+  assert.deepEqual(skillOptions(catalog).map(s => s.command), ["/pdf", "/excel"]);
+  assert.deepEqual(skillOptions({ ...catalog, skills: undefined, skill_count: 2 }).map(s => s.command), ["/excel", "/pdf"]);
+  assert.deepEqual(skillOptions({ pairs: [], canon: {}, skills: {}, skill_count: 0 }), []);
+  assert.throws(() => skillOptions({ pairs: [], canon: {} }));
+});
+
+test("listing skills does not run them and the expansion stays out of the transcript", async () => {
+  const { service, gateway, requests } = await fixture();
+  gateway.listSkills = async () => [{ command: "/excel" }];
+  gateway.expandSkill = async (...args) => { requests.push(args); return "expanded"; };
+  await service.listSkills();
+  assert.deepEqual(requests, []);
+  assert.equal(await service.send("/excel تحليل", { name: "data.csv" }, "/excel"), true);
+  assert.deepEqual(requests, [
+    ["current", "/excel", "تحليل"], ["current", "data.csv"],
+    ["current", "@file:staged/report.csv\nexpanded"],
+  ]);
+  assert.equal(service.snapshot.messages[0].content, "📎 data.csv\n/excel تحليل");
+});
+
+test("a failed or mismatched skill never sends a partial request", async () => {
+  const { service, gateway, requests } = await fixture();
+  gateway.expandSkill = async () => { throw new Error("missing skill"); };
+  assert.equal(await service.send("/help text", null, "/pdf"), false);
+  assert.equal(await service.send("/pdf text", { name: "file" }, "/pdf"), false);
+  assert.deepEqual(requests, []);
+  assert.equal(service.snapshot.busy, false);
+  assert.equal(service.snapshot.error, "missing skill");
+  assert.deepEqual(service.snapshot.messages, []);
+});

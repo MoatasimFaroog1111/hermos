@@ -1,4 +1,4 @@
-import { ConnectionState, GatewayEvents } from "./contracts.js";
+import { ConnectionState, GatewayEvents } from "./contracts.js?v=neon1";
 
 /** Application service that owns the conversation use cases and UI state. */
 export class ConversationService {
@@ -66,7 +66,11 @@ export class ConversationService {
     }
   }
 
-  async send(text, file = null) {
+  listSkills() {
+    return this.#gateway.listSkills();
+  }
+
+  async send(text, file = null, skill = null) {
     const prompt = String(text || "").trim();
     if (!prompt || this.#state.busy) return false;
     if (!this.#state.sessionId) {
@@ -75,6 +79,19 @@ export class ConversationService {
     }
 
     const sessionId = this.#state.sessionId;
+    let body = prompt;
+    if (skill) {
+      const [head] = prompt.split(/\s/u);
+      if (head !== skill) return false;
+      this.#patch({ busy: true, activity: "جارٍ تجهيز المهارة…", error: "" });
+      try {
+        body = await this.#gateway.expandSkill(sessionId, skill, prompt.slice(head.length).trim());
+        if (this.#state.sessionId !== sessionId) throw new Error("تغيّرت الجلسة قبل الإرسال");
+      } catch (error) {
+        this.#fail(error);
+        return false;
+      }
+    }
     let ref = "";
     if (file) {
       this.#patch({ busy: true, activity: "جارٍ إرفاق الملف…", error: "" });
@@ -93,7 +110,7 @@ export class ConversationService {
       // Completion is delivered through message.complete; the request response is
       // only an acknowledgement and may arrive later than the stream.
       void this.#gateway
-        .sendPrompt(sessionId, ref ? `${ref}\n${prompt}` : prompt)
+        .sendPrompt(sessionId, ref ? `${ref}\n${body}` : body)
         .catch((error) => this.#fail(error));
       return true;
     } catch (error) {

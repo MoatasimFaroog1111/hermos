@@ -18,6 +18,14 @@ export class AgentGatewayPort {
     throw new Error("AgentGatewayPort.createSession() must be implemented");
   }
 
+  async listSkills() {
+    throw new Error("AgentGatewayPort.listSkills() must be implemented");
+  }
+
+  async expandSkill(_sessionId, _command, _arg) {
+    throw new Error("AgentGatewayPort.expandSkill() must be implemented");
+  }
+
   async attachFile(_sessionId, _file) {
     throw new Error("AgentGatewayPort.attachFile() must be implemented");
   }
